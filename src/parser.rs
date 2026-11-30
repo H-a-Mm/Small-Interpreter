@@ -1,9 +1,9 @@
-use crate::toknizer::{self, tokenize};
 use crate::toknizer::Token;
+use crate::toknizer::{self, tokenize};
 
 #[derive(Debug)]
 pub enum Expr {
-    Int(i32),
+    Int(u32),
 
     Variable(String),
 
@@ -38,43 +38,42 @@ pub fn parse_expr(tokens: &mut Vec<Token>, min_bp: f32) -> Expr {
             expr
         }
 
-        Token::Identifier(name) => {
-            match toknizer::peek(tokens) {
-                Token::Equal => {
-                    toknizer::next(tokens);
-                
-                    let value = parse_expr(tokens, 0.0);
-                
-                    Expr::Assignment {name, value: Box::new(value)}
-                
-                }, 
+        Token::Identifier(name) => match toknizer::peek(tokens) {
+            Token::Equal => {
+                toknizer::next(tokens);
 
-                Token::Macro => {
-                    toknizer::next(tokens);
-                    
-                    match toknizer::next(tokens) {
-                        Token::LParen => {}
-                        token => panic!("Expected '(' after macro, found {:?}", token),
-                    }
-                    
-                    let argument = parse_expr(tokens, 0.0);
-                    
-                    match toknizer::next(tokens) {
-                        Token::RParen => {}
-                        token => panic!("Expected ')' after macro argument, found {:?}", token),
-                    }
-                    
-                    Expr::Macro {
-                        name,
-                        argument: Box::new(argument),
-                    }
+                let value = parse_expr(tokens, 0.0);
+
+                Expr::Assignment {
+                    name,
+                    value: Box::new(value),
                 }
-              
-              _ => panic!("Bad token")  
             }
-        }
 
-        _ => panic!("Bad token at location -> {:?}", tokens),
+            Token::Macro => {
+                toknizer::next(tokens);
+
+                match toknizer::next(tokens) {
+                    Token::LParen => {}
+                    token => panic!("Expected '(' after macro, found {:?}", token),
+                }
+
+                let argument = parse_expr(tokens, 0.0);
+
+                match toknizer::next(tokens) {
+                    Token::RParen => {}
+                    token => panic!("Expected ')' after macro argument, found {:?}", token),
+                }
+
+                Expr::Macro {
+                    name,
+                    argument: Box::new(argument),
+                }
+            }
+            _ => Expr::Variable((name)),
+        },
+
+        _ => panic!("bad token allocation"),
     };
     loop {
         // Store Operator expr

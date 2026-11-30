@@ -2,18 +2,18 @@
 // in an external script and then imported here. This prevents a messy codebase.
 
 // crates
-use std::io::{self, Write};
 use std::collections::HashMap;
+use std::io::{self, Write};
 
 use crate::interpreter::Output;
 
 // modules
+mod error_logging;
 mod interpreter;
 mod parser;
 mod toknizer;
 
 fn main() {
-
     // Contruction variables
     let mut variables = HashMap::new();
 
