@@ -70,10 +70,9 @@ pub fn parse_expr(tokens: &mut Vec<Token>, min_bp: f32) -> Expr {
                     }
                 }
               
-              _ => panic!("Bad token")  
+              _ => Expr::Variable(name)
             }
         }
-
         _ => panic!("Bad token at location -> {:?}", tokens),
     };
     loop {
