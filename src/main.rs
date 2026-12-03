@@ -11,6 +11,7 @@ use crate::interpreter::Output;
 mod interpreter;
 mod parser;
 mod toknizer;
+mod logging;
 
 fn main() {
 
