@@ -1,4 +1,4 @@
-use crate::toknizer::{self, tokenize};
+use crate::toknizer::{self};
 use crate::toknizer::Token;
 
 #[derive(Debug)]

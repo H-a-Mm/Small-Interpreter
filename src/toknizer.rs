@@ -1,4 +1,5 @@
 use crate::toknizer::Token::{Identifier};
+use crate::logging;
 
 // All token Types
 #[derive(Debug, Clone)] // Derive so we can print
@@ -100,18 +101,18 @@ pub fn tokenize(input: &str) -> Vec<Token> {
             b'!' => tokens.push(Token::Macro),
 
             
-            b' ' | b'\r' | b'\n' => {        // Specific Exception arm
+            b' ' | b'\r' | b'\n' => { // Specific Exception arm
                 // Ignore
             }
-            _ => panic!("unexpected token at position -> {:?} ", bytes[i] as char)
+            _ => logging::throw_error::unexprected_token(bytes[i] as char)
         }
         i += 1;
     }
 
     tokens.push(Token::Eof); // Denotes the end of the file for the parser.
-    
+
     tokens.reverse(); // Lets us .pop() to see the next token (is faster).
-    
+
     tokens
 }
 
