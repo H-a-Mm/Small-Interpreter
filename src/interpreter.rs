@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use crate::parser::Expr;
-use crate::toknizer::Token;
 use crate::logging;
+use crate::parser::Expr;
+use crate::tokenizer::Token;
 
 #[derive(Debug)]
 pub enum Output {
@@ -28,48 +28,45 @@ pub fn eval(expr: Expr, variables: &mut HashMap<String, i32>) -> Output {
     match expr {
         Expr::Int(n) => Output::Int(n),
 
-        Expr::Variable(name) => {
-            Output::Int(
-                *variables
-                    .get(&name)
-                    .unwrap_or_else(|| logging::throw_error::undefined_variable(name)
-            ))
-        }
+        Expr::Variable(name) => Output::Int(
+            *variables
+                .get(&name)
+                .unwrap_or_else(|| logging::throw_error::definition::variable(name)),
+        ),
 
         Expr::Binary { left, op, right } => {
             let lhs = eval(*left, variables);
             let rhs = eval(*right, variables);
 
             match (lhs, rhs) {
-                (Output::Int(l), Output::Int(r)) => {
-                    match op {
-                        Token::Add => Output::Int(l + r),
-                        Token::Dif => Output::Int(l - r),
-                        Token::Mul => Output::Int(l * r),
-                        Token::Div => Output::Int(l / r),
-                        Token::EqualToo => Output::Bool(l == r),
-                        Token::Greater => Output::Bool(l > r),
-                        Token::Less => Output::Bool(l < r),
-                        Token::NotEqualTo => Output::Bool(l != r),
+                (Output::Int(l), Output::Int(r)) => match op {
+                    Token::Add => Output::Int(l + r),
+                    Token::Dif => Output::Int(l - r),
+                    Token::Mul => Output::Int(l * r),
+                    Token::Div => Output::Int(l / r),
+                    Token::EqualToo => Output::Bool(l == r),
+                    Token::Greater => Output::Bool(l > r),
+                    Token::Less => Output::Bool(l < r),
+                    Token::NotEqualTo => Output::Bool(l != r),
 
-                        _ => logging::throw_error::unsupported_operation(op),
-                    }
+                    _ => logging::throw_error::unsupported_operation::as_value(op),
+                },
+
+                _ => {
+                    unimplemented!()
                 }
-
-                _ => panic!("Type mismatch"),
             }
         }
 
         Expr::Assignment { name, value } => {
-
             // Edge cases
             match value.as_ref() {
                 Expr::Macro { .. } => {
-                    panic!("cannot assign a macro result to a variable");
+                    logging::throw_error::malformed_assignment::macroinstruction();
                 }
                 _ => {}
             }
-            
+
             let result = eval(*value, variables);
 
             match result {
@@ -79,32 +76,36 @@ pub fn eval(expr: Expr, variables: &mut HashMap<String, i32>) -> Output {
                 }
 
                 Output::Bool(_) => {
-                    panic!("Cannot assign boolean to variable")
+                    logging::throw_error::malformed_assignment::boolean();
                 }
-                _ => Output::None()
+                _ => Output::None(),
             }
         }
 
         // Hard coded interpreter macros
         Expr::Macro { name, argument } => {
             let arg = eval(*argument, variables);
-        
+
             match name.as_str() {
                 "print" => {
                     print!("{} \n", arg);
                     Output::None()
                 }
-        
+
                 "println" => {
                     println!("{} \n", arg);
                     Output::None()
                 }
-        
+
                 "panic" => {
                     panic!("{} \n", arg);
                 }
-        
-                _ => panic!("Unknown macro: {}", name),
+
+                _ => {
+                    logging::throw_error::extended_errors::legacy_errors::datatypes::type_mismatch::as_str(
+                        name,
+                    )
+                } // TODO: REFACTOR THIS AS THIS IS "LEGACY" CODE
             }
         }
     }

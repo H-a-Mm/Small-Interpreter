@@ -2,19 +2,18 @@
 // in an external script and then imported here. This prevents a messy codebase.
 
 // crates
-use std::io::{self, Write};
 use std::collections::HashMap;
+use std::io::{self, Write};
 
 use crate::interpreter::Output;
 
 // modules
 mod interpreter;
-mod parser;
-mod toknizer;
 mod logging;
+mod parser;
+mod tokenizer;
 
 fn main() {
-
     // Contruction variables
     let mut variables = HashMap::new();
 
@@ -35,7 +34,7 @@ fn main() {
         }
 
         // Retrive tokens from the tokizer
-        let mut tokens = toknizer::tokenize(&input);
+        let mut tokens = tokenizer::tokenize(&input);
 
         // Parse the given expression
         let parsed = parser::parse_expr(&mut tokens, 1.0);
