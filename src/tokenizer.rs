@@ -1,4 +1,4 @@
-use crate::tokenizer::Token::Identifier;
+use crate::{logging, tokenizer::Token::Identifier};
 
 // All token Types
 #[derive(Debug, Clone)] // Derive so we can print
@@ -100,7 +100,7 @@ pub fn tokenize(input: &str) -> Vec<Token> {
             b' ' | b'\r' | b'\n' => { // Specific Exception arm
                 // Ignore
             }
-            _ => panic!("unexpected token at position -> {:?} ", bytes[i] as char),
+            _ => logging::throw_error::extended_errors::syntax::bad_token(bytes[i] as char),
         }
         i += 1;
     }

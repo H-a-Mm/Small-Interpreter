@@ -49,7 +49,9 @@ pub fn eval(expr: Expr, variables: &mut HashMap<String, i32>) -> Output {
                     Token::Less => Output::Bool(l < r),
                     Token::NotEqualTo => Output::Bool(l != r),
 
-                    _ => logging::throw_error::unsupported_operation::as_value(op),
+                    _ => logging::throw_error::unsupported_operation(
+                        logging::throw_error::InputFn1::TokenVal(op),
+                    ),
                 },
 
                 _ => {
@@ -102,8 +104,8 @@ pub fn eval(expr: Expr, variables: &mut HashMap<String, i32>) -> Output {
                 }
 
                 _ => {
-                    logging::throw_error::extended_errors::legacy_errors::datatypes::type_mismatch::as_str(
-                        name,
+                    logging::throw_error::extended_errors::legacy_errors::datatypes::type_mismatch(
+                        logging::throw_error::InputFn0::<String>::Literal(name),
                     )
                 } // TODO: REFACTOR THIS AS THIS IS "LEGACY" CODE
             }

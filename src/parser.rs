@@ -36,47 +36,51 @@ pub fn parse_expr(token_vector: &mut Vec<Token>, min_bp: f32) -> Expr {
 
             match tokenizer::next(token_vector) {
                 Token::RParen => {}
-                token => logging::throw_error::extended_errors::legacy_errors::syntax::expected::right_brace(token),
+                token => {
+                    logging::throw_error::extended_errors::syntax::expected::right_brace(token)
+                }
             }
             expr
         }
 
-        Token::Identifier(name) => match tokenizer::peek(token_vector) {
-            Token::Equal => {
-                tokenizer::next(token_vector);
+        Token::Identifier(name) => {
+            match tokenizer::peek(token_vector) {
+                Token::Equal => {
+                    tokenizer::next(token_vector);
 
-                let value = parse_expr(token_vector, 0.0);
+                    let value = parse_expr(token_vector, 0.0);
 
-                Expr::Assignment {
-                    name,
-                    value: Box::new(value),
+                    Expr::Assignment {
+                        name,
+                        value: Box::new(value),
+                    }
                 }
-            }
 
-            Token::Macro => {
-                tokenizer::next(token_vector);
+                Token::Macro => {
+                    tokenizer::next(token_vector);
 
-                match tokenizer::next(token_vector) {
+                    match tokenizer::next(token_vector) {
                     Token::LParen => {}
-                    token => logging::throw_error::extended_errors::legacy_errors::syntax::expected::left_parenthesis(token),
+                    token => logging::throw_error::extended_errors::syntax::expected::left_parenthesis(token),
                 }
 
-                let argument = parse_expr(token_vector, 0.0);
+                    let argument = parse_expr(token_vector, 0.0);
 
-                match tokenizer::next(token_vector) {
+                    match tokenizer::next(token_vector) {
                     Token::RParen => {}
-                    token => logging::throw_error::extended_errors::legacy_errors::syntax::expected::right_parenthesis(token),
+                    token => logging::throw_error::extended_errors::syntax::expected::right_parenthesis(token),
                 }
 
-                Expr::Macro {
-                    name,
-                    argument: Box::new(argument),
+                    Expr::Macro {
+                        name,
+                        argument: Box::new(argument),
+                    }
                 }
+
+                _ => Expr::Variable(name),
             }
-
-            _ => Expr::Variable(name),
-        },
-        _ => logging::throw_error::extended_errors::legacy_errors::syntax::bad_token(token_vector),
+        }
+        _ => logging::throw_error::extended_errors::syntax::bad_token(token_vector),
     };
     loop {
         // Store Operator expr
@@ -123,6 +127,8 @@ fn infix_binding_power(token: &Token) -> (f32, f32) {
         Token::Mul | Token::Div => (2.0, 2.1),      // left associative
         Token::Greater | Token::Less => (1.0, 1.1), // left associative
         Token::EqualToo | Token::NotEqualTo => (1.0, 1.1),
-        _ => logging::throw_error::unsupported_operation::as_ref(token),
+        _ => logging::throw_error::unsupported_operation(logging::throw_error::InputFn1::TokenRef(
+            token,
+        )),
     }
 }
