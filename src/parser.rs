@@ -6,7 +6,7 @@ use crate::tokenizer::{self, tokenize};
 
 #[derive(Debug)]
 pub enum Expr {
-    Int(i32),
+    Int(isize),
 
     Variable(String),
 

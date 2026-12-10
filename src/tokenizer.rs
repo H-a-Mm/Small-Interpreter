@@ -22,7 +22,7 @@ pub enum Token {
     Identifier(String), // Declaration Identifier
 
     // -- Data Types -- //
-    Int(i32),    // Ineteger
+    Int(isize),  // Ineteger, which defaults to i32 or i64 based on target architecture
     Str(String), // String
 
     // -- Misc -- //
@@ -53,9 +53,9 @@ pub fn tokenize(input: &str) -> Vec<Token> {
         match bytes[i] {
             b'0'..=b'9' => {
                 // Is Digit
-                let mut value = 0i32;
+                let mut value = 0isize;
                 while i < bytes.len() && bytes[i].is_ascii_digit() {
-                    value = value * 10 + (bytes[i] - b'0') as i32;
+                    value = value * 10 + (bytes[i] - b'0') as isize;
                     i += 1;
                 }
                 tokens.push(Token::Int(value));

@@ -7,7 +7,7 @@ use crate::tokenizer::Token;
 
 #[derive(Debug)]
 pub enum Output {
-    Int(i32),
+    Int(isize),
     String(String),
     Bool(bool),
     None(),
@@ -24,7 +24,7 @@ impl fmt::Display for Output {
     }
 }
 
-pub fn eval(expr: Expr, variables: &mut HashMap<String, i32>) -> Output {
+pub fn eval(expr: Expr, variables: &mut HashMap<String, isize>) -> Output {
     match expr {
         Expr::Int(n) => Output::Int(n),
 
