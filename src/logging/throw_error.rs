@@ -7,13 +7,31 @@ macro_rules! log_error {
 #[derive(Debug)]
 pub enum InputFn0<T> {
     List(Vec<T>),
-    u8(char),
+    U8(char),
     Literal(String),
 }
 #[derive(Debug)]
 pub enum InputFn1<'t> {
     TokenVal(crate::tokenizer::Token),
     TokenRef(&'t crate::tokenizer::Token),
+}
+
+pub mod state_machine {
+    pub fn error() -> ! {
+        log_error!(
+            "\n\nState Machine threw an error at the match arm. \nPlease create an issue.\n"
+        );
+    }
+    pub fn need_arg() -> ! {
+        log_error!(
+            "must have a command and/or argument.\n Format: \"/src/main.bpp {{[command] | [flag] }}, {{flag}}...\" "
+        );
+    }
+    pub fn need_filepath() -> ! {
+        log_error!(
+            "must start the filepath with a double qoute and end with a double qoute.\n example: \"/src/foo.bpp\" "
+        );
+    }
 }
 
 pub mod definition {
